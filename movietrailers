@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trailer Showcase</title>
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --card:#121a2b;
+      --muted:#9aa6c2;
+      --text:#eef2ff;
+      --accent:#7c5cff;
+      --ring: rgba(124,92,255,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1000px 600px at 10% 0%, rgba(124,92,255,.25), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(0,200,255,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    header{
+      padding: 48px 20px 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(28px, 3vw, 42px);
+      letter-spacing: .2px;
+    }
+    p{
+      margin:0;
+      color: var(--muted);
+      max-width: 70ch;
+      line-height:1.5;
+    }
+    .controls{
+      margin-top: 18px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    input[type="search"], select{
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      outline: none;
+      min-width: 220px;
+    }
+    input[type="search"]:focus, select:focus{
+      border-color: rgba(124,92,255,.7);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    main{
+      max-width:1100px;
+      margin: 0 auto;
+      padding: 18px 20px 60px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      overflow:hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,.30);
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      border-color: rgba(124,92,255,.55);
+    }
+    .video{
+      position:relative;
+      width:100%;
+      aspect-ratio: 16 / 9;
+      background:#000;
+    }
+    .video iframe{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      border:0;
+    }
+    .content{
+      padding: 14px 14px 16px;
+    }
+    .titleRow{
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .titleRow h2{
+      font-size: 18px;
+      margin:0;
+      line-height:1.2;
+    }
+    .badge{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(124,92,255,.18);
+      border: 1px solid rgba(124,92,255,.35);
+      color: #e9e3ff;
+      white-space: nowrap;
+    }
+    .features{
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display:grid;
+      gap:8px;
+    }
+    .features li{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .dot{
+      margin-top: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--accent);
+      flex: 0 0 8px;
+      box-shadow: 0 0 0 3px rgba(124,92,255,.20);
+    }
+    .empty{
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,.18);
+      color: var(--muted);
+      display:none;
+    }
+    footer{
+      max-width:1100px;
+      margin: 0 auto;
+      padding: 0 20px 30px;
+      color: rgba(255,255,255,.35);
+      font-size: 12px;
+    }
+    a{color:#b8a7ff}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Trailer Showcase</h1>
+    <p>Three trailers, the year they were released, and two key features for each. Use the search + sort controls to explore.</p>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search by title or feature…" aria-label="Search trailers" />
+      <select id="sort" aria-label="Sort trailers">
+        <option value="yearDesc">Sort: Year (newest → oldest)</option>
+        <option value="yearAsc">Sort: Year (oldest → newest)</option>
+        <option value="titleAsc">Sort: Title (A → Z)</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty">No trailers match your search. Try a different keyword.</div>
+  </main>
+
+  <footer>
+    Tip: Replace the YouTube video IDs in the data section to use your own trailers.
+  </footer>
+
+  <script>
+    // === EDIT THESE THREE ITEMS ===
+    // Replace videoId with the YouTube ID from a URL like:
+    // https://www.youtube.com/watch?v=VIDEO_ID_HERE
+    const trailers = [
+      {
+        title: "Dune: Part Two — Trailer",
+        year: 2024,
+        videoId: "Way9Dexny3w",
+        features: ["Epic sci-fi worldbuilding", "High-stakes political conflict"]
+      },
+      {
+        title: "The Batman — Trailer",
+        year: 2022,
+        videoId: "mqqft2x_Aa4",
+        features: ["Neo-noir detective vibe", "Gritty, grounded action"]
+      },
+      {
+        title: "Spider-Man: No Way Home — Trailer",
+        year: 2021,
+        videoId: "JfVOs4VSpmA",
+        features: ["Multiverse storyline teases", "Fan-favorite character returns"]
+      }
+    ];
+
+    const gridEl = document.getElementById("grid");
+    const searchEl = document.getElementById("search");
+    const sortEl = document.getElementById("sort");
+    const emptyEl = document.getElementById("empty");
+
+    function normalize(str){
+      return (str ?? "").toString().toLowerCase().trim();
+    }
+
+    function getFilteredSorted(){
+      const q = normalize(searchEl.value);
+      let list = [...trailers];
+
+      if (q){
+        list = list.filter(t => {
+          const haystack = [
+            t.title,
+            t.year,
+            ...(t.features || [])
+          ].join(" ");
+          return normalize(haystack).includes(q);
+        });
+      }
+
+      const sortMode = sortEl.value;
+      if (sortMode === "yearDesc") list.sort((a,b) => b.year - a.year);
+      if (sortMode === "yearAsc")  list.sort((a,b) => a.year - b.year);
+      if (sortMode === "titleAsc") list.sort((a,b) => a.title.localeCompare(b.title));
+
+      return list;
+    }
+
+    function cardTemplate(t){
+      const safeTitle = t.title.replaceAll('"', "&quot;");
+      const featureItems = (t.features || []).slice(0,2).map(f => `
+        <li><span class="dot"></span><span>${f}</span></li>
+      `).join("");
+
+      return `
+        <article class="card">
+          <div class="video">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/${t.videoId}"
+              title="${safeTitle}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+          </div>
+
+          <div class="content">
+            <div class="titleRow">
+              <h2>${t.title}</h2>
+              <span class="badge">${t.year}</span>
+            </div>
+
+            <ul class="features">
+              ${featureItems}
+            </ul>
+          </div>
+        </article>
+      `;
+    }
+
+    function render(){
+      const list = getFilteredSorted();
+      gridEl.innerHTML = list.map(cardTemplate).join("");
+      emptyEl.style.display = list.length ? "none" : "block";
+    }
+
+    searchEl.addEventListener("input", render);
+    sortEl.addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>
